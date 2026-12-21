@@ -39,3 +39,6 @@ jobs:
         run: npm test
         env:
           NODE_ENV: test
+
+      - name: Dependency audit (0 high / critical)
+        run: npm audit --audit-level=high

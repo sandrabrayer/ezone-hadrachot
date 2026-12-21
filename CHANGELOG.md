@@ -1,5 +1,18 @@
 # Changelog — E-ZONE Hadrachot
 
+## 1.1.6 — 2026-12-21 — dependency security update
+
+No behaviour change. `package-lock.json` only, plus one CI step.
+
+- **Fixed**: `npm audit` reported 1 critical (`proxy-addr`, IP spoofing via an
+  IPv4-mapped IPv6 trust subnet), 1 high (`body-parser`, denial of service on
+  a compressed request body) and 1 moderate (`qs`). Express moves 4.22.2 →
+  4.22.3 inside its existing `^4.19.2` range, with `proxy-addr` 2.0.8,
+  `body-parser` 1.20.9 and `qs` 6.16.3. `npm audit` now reports 0.
+- **CI**: the Tests workflow runs `npm audit --audit-level=high` after the
+  suite, so a new high or critical advisory fails the check.
+- **Tests**: 126 / 126, unchanged.
+
 ## 1.1.5 — 2026-08-24 — visible feedback for every action
 
 Frontend only: every action now shows its state — pressed, in flight,
