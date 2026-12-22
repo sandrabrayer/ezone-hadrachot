@@ -1,5 +1,19 @@
 # Changelog — E-ZONE Hadrachot
 
+## 1.2.0 — 2026-12-22 — a switch that closes this address (off)
+
+The screens also run inside the coordinators' app, behind its personal logins
+(ezone-coordinators, `docs/supervision-module.md`), on the same Sheet and the
+same Apps Script. Nothing changes here until the switch is set.
+
+- **Added**: `MOVED_TO_URL`. When set, pages redirect to it (302, never
+  cached), login and every data call answer 410 and never reach the Sheet.
+  Removing the variable opens the app again. See `docs/MOVED.md`.
+- **Changed**: Railway's health check calls `GET /healthz` instead of `GET /`,
+  which will answer with a redirect once the switch is set.
+- No Apps Script change: the staffing status feed keeps working either way.
+- **Tests**: `tests/moved.test.js` (5).
+
 ## 1.1.6 — 2026-12-21 — dependency security update
 
 No behaviour change. `package-lock.json` only, plus one CI step.

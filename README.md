@@ -91,4 +91,5 @@ npm start
 ```
 
 Deployment (Railway + clasp CI + Script Properties): see [DEPLOY.md](DEPLOY.md).
+Closing this address after the move: [docs/MOVED.md](docs/MOVED.md).
 Full build notes: [CHANGELOG.md](CHANGELOG.md).
