@@ -37,6 +37,26 @@ if (process.env.NODE_ENV !== 'test' && require.main === module) {
 
 const app = express();
 app.disable('x-powered-by');
+
+// ---- Railway health check: this process is up. Says nothing else. ----
+app.get('/healthz', (req, res) => res.set('Cache-Control', 'no-store').json({ ok: true }));
+
+// ---- the screens moved into the coordinators' app (docs/MOVED.md) ----
+// MOVED_TO_URL set = this address is CLOSED: no login and no data in or out, every page goes to the new
+// one. Any non-empty value closes it; only an https:// address is ever used as the redirect target.
+// 302, never cached: removing the variable opens this app again.
+const MOVED_TO = String(process.env.MOVED_TO_URL || '').trim();
+const MOVED_TARGET = /^https:\/\/[^\s"'<>]+$/.test(MOVED_TO) ? MOVED_TO : '';
+app.use((req, res, next) => {
+  if (!MOVED_TO) return next();
+  res.set('Cache-Control', 'no-store');
+  if (/^\/api(\/|$)/i.test(req.path) || (req.method !== 'GET' && req.method !== 'HEAD')) {
+    return res.status(410).json({ error: 'מעקב ההדרכות עבר לאפליקציית הרכזים. רעננו את הדף.' });
+  }
+  if (MOVED_TARGET) return res.redirect(302, MOVED_TARGET);
+  return res.status(410).type('html').send('<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>מעקב ההדרכות עבר</title><p>מעקב ההדרכות עבר לאפליקציית הרכזים.</p></html>');
+});
+
 app.use(express.json({ limit: '64kb' }));
 
 // ---- static (public) but gate the index ----
@@ -52,8 +72,7 @@ app.get('/', (req, res) => {
 });
 
 // NOTE: there is deliberately NO unauthenticated /api endpoint besides
-// /api/login. The old /api/health was removed — Railway's healthcheck now
-// hits GET / (static index) instead; see railway.json. Session validity is
+// /api/login. Railway's healthcheck hits GET /healthz (above); see railway.json. Session validity is
 // checked via GET /api/session below, BEHIND auth.
 
 // ---- login (rate-limited) ----
